@@ -6,7 +6,8 @@ multi-molecule complexes, built to examine how pausing relates to filament forma
 interface is in Japanese.
 
 - Archived releases (Zenodo):
-  - v1.1.0 (adds the revision analyses described below): DOI _to be added after release_
+  - v1.2.0 (updated velocities, see "Updated velocities (v1.2.0)"): DOI _to be added after release_
+  - v1.1.0 (adds the revision analyses; fixed velocities 0.39 / 0.81 nm/s): [10.5281/zenodo.25371159](https://doi.org/10.5281/zenodo.25371159)
   - v1.0.0 (version submitted with the manuscript): [10.5281/zenodo.23334132](https://doi.org/10.5281/zenodo.23334132)
   - all versions: [10.5281/zenodo.23334131](https://doi.org/10.5281/zenodo.23334131)
 - Paper: _to be added_
@@ -92,6 +93,8 @@ Means over the 20 blocks of the percentage of trials in which the largest comple
 | Δ2CARD velocity, WT pauses | delayed | 99.5 | 89.1 | 67.4 | 44.5 |
 | WT without pauses | both | 0 | 0 | 0 | 0 |
 
+_These numbers are those of v1.1.0 (fixed velocities WT 0.39 nm/s, Δ2CARD 0.81 nm/s). They are superseded by the numbers in "Updated velocities (v1.2.0)" below; use the v1.2.0 files and numbers for the manuscript._
+
 Interpretation notes:
 
 - Without pauses all molecules move at the same constant velocity from the same position. With an
@@ -104,6 +107,42 @@ Interpretation notes:
   represent a persistent complex or biochemical activation.
 - With the delayed rule at an interval shorter than the entrance-clearing time (about 18 s) the entry
   rate is capped at about one molecule per 18 s, so intervals of 5 s and 10 s give almost the same results.
+
+## Updated velocities (added in v1.2.0)
+
+**Why.** The simulator's fixed velocities (`REFERENCE_VELOCITY_WT_NM_S` = 0.39 and `REFERENCE_VELOCITY_DCARD_NM_S` = 0.81 nm/s in `src/lib/constants.ts`) were taken from an earlier analysis and did not equal the means of the moving-segment velocity data shipped in `public/data/01_Moving_segment_velocity_WT_dCARD.csv`. The means of that file (segment level: WT n = 60, 0.453 ± 0.184 nm/s; Δ2CARD n = 19, 0.928 ± 0.340 nm/s, mean ± SD) are 0.45 and 0.93 nm/s after rounding. v1.2.0 repeats the analyses with 0.45 and 0.93 nm/s. Nothing else was changed (pause durations and frequencies, 20 molecules, 400 s, time step 0.1 s, seeds 42–61, injection interval 20–50 s). (Averaging per molecule instead of per segment gives WT 0.453 nm/s (10 molecules) and Δ2CARD 0.894 nm/s (4 molecules); the segment-level means were used.)
+
+**Files added (no existing file is modified except metadata and this README/CHANGELOG).**
+
+- `src/lib/constants_v2vel.ts`: re-exports `constants.ts` and overrides the two reference velocities (0.45 and 0.93 nm/s).
+- `src/lib/simulation_v2vel.ts`, `src/lib/simulation_delayed_v2vel.ts`: copies of `simulation.ts` and `simulation_delayed.ts` that differ only in the import line (`./constants_v2vel`). Check with `diff <(sed 's#constants_v2vel#constants#' src/lib/simulation_delayed_v2vel.ts) src/lib/simulation_delayed.ts`.
+- `revision_analysis_v2vel/`: copies of the analysis scripts that import the `_v2vel` engines (only the scripts that were re-run with the updated velocities are included; `run_v2vel.sh` runs all of them), and three new scripts for the example trials (`phase14b_search_stuck_alltimes.ts`, `phase14b_trace_stuck_selected.ts`, `phase15_S5A_candidates.ts`). Other scripts of `revision_analysis/` (audit, model hierarchy, sensitivity sweeps, blocked statistics, the introduction-interval sweep `phase9_interval_sweep*.ts`, other example traces) were not re-run and still refer to 0.39 / 0.81 nm/s; use them only as v1.1.0 material. Comments inside the copied scripts that mention 0.39 / 0.81 nm/s describe v1.1.0; the velocities actually used come from `src/lib/constants_v2vel.ts`. The files `src/lib/simulation.ts`, `src/lib/simulation_delayed.ts`, `src/lib/constants.ts` and `revision_analysis/` are unchanged, so the v1.1.0 results remain reproducible.
+- `results_v2vel/`: key output tables of the updated analyses (reach rates, occupancy, entrance crowding, entry intervals, contact onsets, candidate lists and traces of the example trials).
+
+**Run.**
+
+```bash
+npm ci
+RESULTS_DIR=results_v2vel bash revision_analysis_v2vel/run_v2vel.sh A   # reach / occupancy / interval sweep
+RESULTS_DIR=results_v2vel bash revision_analysis_v2vel/run_v2vel.sh B   # entrance crowding, entry timing, contact onsets
+RESULTS_DIR=results_v2vel bash revision_analysis_v2vel/run_v2vel.sh C   # tables and traces for the example trials
+```
+
+**Check of the plumbing.** With the two constants set back to 0.39 and 0.81, the `_v2vel` engines reproduced the v1.1.0 output tables (`reach_blocks.csv`, `occupancy_blocks.csv`, `molecules_introduced_blocks.csv`) byte for byte.
+
+**Key numbers.** Means over the 20 blocks of the percentage of trials in which the largest complex reached at least 2 / 3 / 4 / 5 molecules (seeds 42–61, 200 trials per block, 20–50 s random introduction interval, 400 s; WT 0.45 nm/s, Δ2CARD 0.93 nm/s):
+
+| Condition | Rule | ≥2 | ≥3 | ≥4 | ≥5 |
+|---|---|---|---|---|---|
+| WT | original | 100.0 | 98.2 | 88.3 | 70.3 |
+| WT | delayed | 100.0 | 97.3 | 81.2 | 55.2 |
+| Δ2CARD velocity, WT pauses | original | 99.3 | 85.5 | 62.2 | 41.2 |
+| Δ2CARD velocity, WT pauses | delayed | 99.3 | 85.5 | 61.4 | 40.1 |
+| WT without pauses | both | 0 | 0 | 0 | 0 |
+
+Without pauses the critical interval (contact distance / velocity) is 7.04 nm / 0.45 nm/s ≈ 15.6 s for WT, shorter than the 20–50 s introduction interval, so no contact occurs by construction (not independent evidence). Contact is geometric proximity (centre distance ≤ 7.04022 nm), not a persistent complex or biochemical activation.
+
+**Example trials shown in the figures** are illustrations, not averages. Fig. S5A shows WT trial 11 and no-pause trial 0 (seed 42, 20–50 s; the trial numbers were kept from the earlier version of the figure, the molecule arrangement changed with the velocity; traces: `results_v2vel/phase11_chosen_45_75/trace_set_more/trace_s20_50_t11.csv`, `results_v2vel/phase9/delayed_injection/trace/trace_Torig_nopause.csv`). `results_v2vel/phase15_S5A/S5A_candidates_t400.csv` lists the molecule arrangement at t = 400 s of every trial 0–199 (WT and no pause). The entrance-crowding example (5 s: trial 63; 10 s: trial 107) was chosen from `results_v2vel/phase14_stuck_search/search2_s5.csv` / `search2_s10.csv` (all 200 trials × t = 100, 200, 400 s) as the snapshot with the largest number of clustered molecules within 40 nm of the entrance among those showing moving, paused and multimerized molecules together (ties: larger cluster size, then lowest trial number; the selected snapshot is at t = 400 s, and the figure shows the same trials at t = 200 s, and, in the longer version, at t = 100, 200 and 400 s); traces in `trace2_s5_t63.csv`, `trace2_s10_t107.csv`.
 
 ## Statistics used for the figures
 
@@ -162,7 +201,9 @@ other cutoffs, kept for sensitivity analyses; they can be loaded from the app's 
 
 ```
 src/lib/        simulation engine (simulation.ts; simulation_delayed.ts = alternative injection rule), constants, RNG, CSV parsing, experiments, statistics
-revision_analysis/  analysis scripts added in v1.1.0 (see above)
+revision_analysis/  analysis scripts added in v1.1.0 (fixed velocities 0.39 / 0.81 nm/s)
+revision_analysis_v2vel/  the same analyses with the updated velocities 0.45 / 0.93 nm/s (v1.2.0)
+results_v2vel/  key output tables of the v1.2.0 analyses
 src/components/ user interface and figure generation
 public/data/    measured distributions (CSV)
 scripts/        make_snapshots.ts (snapshot figures)
