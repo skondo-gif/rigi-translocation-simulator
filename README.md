@@ -6,7 +6,7 @@ multi-molecule complexes, built to examine how pausing relates to filament forma
 interface is in Japanese.
 
 - Archived releases (Zenodo):
-  - v1.2.0 (updated velocities, see "Updated velocities (v1.2.0)"): DOI _to be added after release_
+  - v1.2.0 (updated velocities, see "Updated velocities (v1.2.0)"): [10.5281/zenodo.25374274](https://doi.org/10.5281/zenodo.25374274)
   - v1.1.0 (adds the revision analyses; fixed velocities 0.39 / 0.81 nm/s): [10.5281/zenodo.25371159](https://doi.org/10.5281/zenodo.25371159)
   - v1.0.0 (version submitted with the manuscript): [10.5281/zenodo.23334132](https://doi.org/10.5281/zenodo.23334132)
   - all versions: [10.5281/zenodo.23334131](https://doi.org/10.5281/zenodo.23334131)
