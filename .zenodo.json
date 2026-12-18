@@ -1,8 +1,8 @@
 {
   "title": "RIG-I translocation simulator",
   "upload_type": "software",
-  "description": "A one-dimensional simulation of RIG-I molecules translocating along dsRNA, pausing, and forming multi-molecule complexes, built to examine how pausing relates to filament formation (WT vs. Δ2CARD RIG-I). Includes the simulation engine, the measured HS-AFM distributions used as input, and scripts to regenerate the figures.",
-  "version": "1.0.0",
+  "description": "A one-dimensional simulation of RIG-I molecules translocating along dsRNA, pausing, and forming multi-molecule complexes, built to examine how pausing relates to filament formation (WT vs. Δ2CARD RIG-I). Includes the simulation engine, the measured HS-AFM distributions used as input, and scripts to regenerate the figures. Version 1.1.0 adds an alternative injection rule (delayed introduction at the entrance) and the analysis scripts used for additional simulations of the introduction interval.",
+  "version": "1.1.0",
   "license": "MIT",
   "access_right": "open",
   "keywords": [
